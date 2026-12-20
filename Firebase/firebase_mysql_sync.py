@@ -8,7 +8,6 @@ from dotenv import load_dotenv
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from MySQL.mysql_connection import get_mysql_connection, close_connection
 import json
-import time
 
 load_dotenv()
 FIREBASE_DB_URL = os.getenv("FIREBASE_DB_URL")
@@ -17,7 +16,7 @@ FIREBASE_DB_URL = os.getenv("FIREBASE_DB_URL")
 cred = credentials.Certificate('./Firebase/firebase_auth.json')
 firebase_admin.initialize_app(cred, {
     'databaseURL': FIREBASE_DB_URL
-    })
+})
 
 def sync_firebase_to_mysql():
     """
@@ -74,31 +73,5 @@ def sync_firebase_to_mysql():
         if 'mysql_conn' in locals():
             close_connection(mysql_conn)
 
-def on_value_change(event):
-    """
-    Firebase 데이터 변경을 감지하는 콜백 함수
-    """
-    print(f'데이터 변경 감지: {event.path}')
-    sync_firebase_to_mysql()
-
-def start_realtime_sync():
-    """
-    Firebase 실시간 동기화 시작
-    """
-    print("Firebase 실시간 동기화 시작...")
-    
-    # 기보 데이터의 변경사항 감지
-    gibos_ref = db.reference('기보')
-    gibos_ref.listen(on_value_change)
-    print("기보 데이터 리스너 설정 완료")
-    
-    # 프로그램이 계속 실행되도록 유지
-    try:
-        while True:
-            time.sleep(1)
-    except KeyboardInterrupt:
-        print("\n실시간 동기화를 종료합니다.")
-
 if __name__ == "__main__":
-    # 실시간 동기화 시작
-    start_realtime_sync() 
+    sync_firebase_to_mysql() 
